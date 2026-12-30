@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://therealdeal.com/national/2026/12/05/housing-notes-your-mortgage-rate-has-a-hyperscaler-problem/");
+    "query=" + Uri.EscapeDataString("https://therealdeal.com/new-york/2026/12/24/hochul-signs-data-center-bill-extending-moratorium/");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/therealdeal/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

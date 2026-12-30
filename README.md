@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="The Real Deal Scraper API by Piloterr – scrape The Real Deal data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=therealdeal-scraper"><img src="images/banner.png" alt="The Real Deal Scraper API by Piloterr – scrape The Real Deal data as JSON" width="100%"></a>
 </p>
 
 # The Real Deal Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=therealdeal-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr The Real Deal Scraper API** lets you extract public data from The Real Deal as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **The Real Deal Article API** — Read one The Real Deal story: headline, byline, timestamps, and paragraphs.
-- **The Real Deal Search API** — List The Real Deal stories from the front page or a keyword.
+- **The Real Deal Article API** — Get the headline, byline, dates, section, image and full text of a story from The Real Deal, a US real estate news site, from its URL.
+- **The Real Deal Search API** — List stories from The Real Deal, a US real estate news site, from its front page, a market page URL or headline words, with links and pictures.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [The Real Deal Article API](#the-real-deal-article-api) | `/v2/therealdeal/article` | 100 | Read one The Real Deal story |
-| [The Real Deal Search API](#the-real-deal-search-api) | `/v2/therealdeal/search` | 100 | List The Real Deal stories from the front page or a keyword. |
+| [The Real Deal Article API](#the-real-deal-article-api) | `/v2/therealdeal/article` | 100 | Get the headline, byline, dates, section, image and full text of a story from The Real Deal, a US real estate news site, from its URL. |
+| [The Real Deal Search API](#the-real-deal-search-api) | `/v2/therealdeal/search` | 100 | List stories from The Real Deal, a US real estate news site, from its front page, a market page URL or headline words, with links and pictures. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=therealdeal-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## The Real Deal Article API
 
-Read one The Real Deal story: headline, byline, timestamps, and paragraphs.
+Get the headline, byline, dates, section, image and full text of a story from The Real Deal, a US real estate news site, from its URL.
 
 `GET | POST https://api.piloterr.com/v2/therealdeal/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one The Real Deal story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | The Real Deal article URL. |
+| `query` | string | ✅ | URL of a story on therealdeal.com, or its path. The url values returned by The Real Deal Search work as they are. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/therealdeal/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://therealdeal.com/national/2026/12/05/housing-notes-your-mortgage-rate-has-a-hyperscaler-problem/",
+        "query": "https://therealdeal.com/new-york/2026/12/24/hochul-signs-data-center-bill-extending-moratorium/",
     },
     timeout=120,
 )
@@ -85,13 +85,16 @@ type TheRealDealArticle = {
   url?: string;
   title?: string;
   authors?: string[];
+  section?: string;
+  image_url?: string;
   paragraphs?: string[];
   description?: string;
   published_at?: string;
+  updated_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://therealdeal.com/national/2026/12/05/housing-notes-your-mortgage-rate-has-a-hyperscaler-problem/",
+  "query": "https://therealdeal.com/new-york/2026/12/24/hochul-signs-data-center-bill-extending-moratorium/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/therealdeal/article?${params}`, {
@@ -112,7 +115,7 @@ POST https://api.piloterr.com/v2/therealdeal/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://therealdeal.com/national/2026/12/05/housing-notes-your-mortgage-rate-has-a-hyperscaler-problem/"}
+{"query": "https://therealdeal.com/new-york/2026/12/24/hochul-signs-data-center-bill-extending-moratorium/"}
 ```
 </details>
 
@@ -122,17 +125,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://therealdeal.com/national/2026/12/05/housing-notes-your-mortgage-rate-has-a-hyperscaler-problem/",
-  "title": "Housing Notes: Your mortgage rate has a hyperscaler problem",
+  "url": "https://therealdeal.com/new-york/2026/12/24/hochul-signs-data-center-bill-extending-moratorium/",
+  "title": "Hochul approves data center ban with last-minute bill signing",
   "authors": [
     "example"
   ],
+  "section": "Politics",
+  "image_url": "https://static.therealdeal.com/wp-content/uploads/2026/12/Hochul-approves-data-center-ban-with-last-minute-bill-signing--300x200.jpg",
   "paragraphs": [
-    "When five tech giants need money, everyone else waits in line and pays more",
-    "(First, it is important to learn how to pronounce the AI chip designer’s name properly. It’s not ‘n’ vidia or ‘nevidia’. It’s pronounced …"
+    "New York will place more restrictions on large data center projects, after Gov. Hochul reached an 11th-hour deal with lawmakers Wednesday.",
+    "The bill Hochul signed extends the moratorium on development of hyperscale data centers by another six months, through the end of 2027 an…"
   ],
-  "description": "How will the Nvidia controversy influence the housing market? (First, it is important to learn how to pronounce the AI chip designer’s na…",
-  "published_at": "2026-12-05T15:00:00+00:00"
+  "description": "New York will place more restrictions on large data center projects, after Gov. Hochul reached an 11th-hour deal with lawmakers Wednesday…",
+  "published_at": "2026-12-24T17:45:00+00:00"
 }
 ```
 
@@ -140,16 +145,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story that was read. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names credited on the story. |
+| `section` | string | Section of the publication, such as Politics or Commercial. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Body text in reading order, subheadings included, one string per block. |
+| `description` | string | Summary published with the story; it can be a long excerpt ending with an ellipsis. |
+| `published_at` | string | Publication date and time, ISO 8601. |
+| `updated_at` | string | Date and time of the last update, ISO 8601, when the page gives one. |
 
 ## The Real Deal Search API
 
-List The Real Deal stories from the front page or a keyword.
+List stories from The Real Deal, a US real estate news site, from its front page, a market page URL or headline words, with links and pictures.
 
 `GET | POST https://api.piloterr.com/v2/therealdeal/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +165,8 @@ List The Real Deal stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a The Real Deal URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Words matched against front page headlines, or a therealdeal.com page URL such as a market page. Leave empty to list the front page. |
+| `page` | number | — | Page of the list, starting at 1, with 20 stories per page. |
 
 ### Python example
 
@@ -171,7 +179,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/therealdeal/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://therealdeal.com",
+        "query": "office",
     },
     timeout=120,
 )
@@ -188,6 +196,7 @@ type TheRealDealSearch = {
   results?: {
     url?: string;
     title?: string;
+    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -199,7 +208,7 @@ type TheRealDealSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://therealdeal.com",
+  "query": "office",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/therealdeal/search?${params}`, {
@@ -220,7 +229,7 @@ POST https://api.piloterr.com/v2/therealdeal/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://therealdeal.com"}
+{"query": "office"}
 ```
 </details>
 
@@ -232,16 +241,22 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://therealdeal.com/national/2026/12/05/housing-notes-your-mortgage-rate-has-a-hyperscaler-problem/",
-      "title": "Housing Notes: Your mortgage rate has a hyperscaler problem"
+      "url": "https://therealdeal.com/miami/2026/12/24/these-are-south-floridas-top-office-leases-in-2026/",
+      "title": "Steve Ross’ 254K Boca lease leads South Florida’s biggest office deals",
+      "image_url": "https://static.therealdeal.com/wp-content/uploads/2026/12/MIA_EOY-Biggest-Office-Leases-200x133.jpg"
+    },
+    {
+      "url": "https://therealdeal.com/new-york/2026/12/26/outer-borough-offices-are-still-waiting-for-their-moment/",
+      "title": "Outer borough offices are still waiting for their moment",
+      "image_url": "https://static.therealdeal.com/wp-content/uploads/2026/12/NY-Biggest-Brooklyn-Queens-office-leases-300x200.jpg"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 40
+    "per_page": 6,
+    "total_pages": 1,
+    "total_results": 6
   }
 }
 ```
@@ -250,10 +265,11 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Cards of this page: title, url and, when shown, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `results[].image_url` | string |  |
+| `pagination` | object | page, per_page (cards returned), total_results, total_pages and next. next is always null; ask for the following page with page. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -287,7 +303,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — The Real Deal plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — The Real Deal plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=therealdeal-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -303,11 +319,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/therealdeal/article` **100**, `/v2/therealdeal/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/therealdeal/article` **100**, `/v2/therealdeal/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=therealdeal-scraper) for plans.
 
 ### What data does the The Real Deal API return?
 
-Each endpoint returns structured JSON: **The Real Deal Article** — `url`, `title`, `authors`, `paragraphs`, `description`, `published_at`; **The Real Deal Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **The Real Deal Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **The Real Deal Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
 
 ### How do I paginate The Real Deal results?
 
@@ -346,20 +362,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=therealdeal-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=therealdeal-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=therealdeal-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=therealdeal-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>The Real Deal is a trademark of its respective owner. This repository is not affiliated with or endorsed by The Real Deal. Examples are released under the MIT license.</sub>

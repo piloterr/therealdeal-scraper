@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node search.mjs
 
 const params = new URLSearchParams({
-  "query": "https://therealdeal.com",
+  "query": "office",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/therealdeal/search?${params}`, {

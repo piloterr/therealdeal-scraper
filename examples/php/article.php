@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://therealdeal.com/national/2026/12/05/housing-notes-your-mortgage-rate-has-a-hyperscaler-problem/',
+    'query' => 'https://therealdeal.com/new-york/2026/12/24/hochul-signs-data-center-bill-extending-moratorium/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/therealdeal/article?' . $params);
